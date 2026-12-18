@@ -48,6 +48,12 @@ export default function Home() {
           <br />
           here
         </h1>
+
+        {/* Flou progressif qui fond l'accueil dans la suite de la page */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-linear-to-b from-transparent to-indigo-950 backdrop-blur-md mask-t-from-40% mask-t-to-100% dark:to-black"
+        />
       </section>
 
       <Section id="profil" title="Profil">
