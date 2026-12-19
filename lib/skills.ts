@@ -1,28 +1,22 @@
 "use server";
 
+import { eq } from "drizzle-orm";
 import { io, refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { db } from "@/db";
+import { skillsTable } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 
-// Gardé en mémoire : revient à cette liste quand le serveur redémarre
-const skills = [
-  { id: 1, title: "Skill 1" },
-  { id: 2, title: "Skill 2" },
-  { id: 3, title: "Skill 3" },
-  { id: 4, title: "Skill 4" },
-];
-let nextId = 5;
-
 export async function getSkills() {
-  await io(); // Lire la liste à chaque visite, et pas une seule fois au build
-  return skills;
+  await io(); // Lire la base à chaque visite, et pas pendant le build
+  return await db.select().from(skillsTable).orderBy(skillsTable.id);
 }
 
 export async function createSkill(form: FormData) {
   if (!(await getCurrentUser())) redirect("/login");
 
   const title = String(form.get("title") ?? "").trim();
-  if (title) skills.push({ id: nextId++, title });
+  if (title) await db.insert(skillsTable).values({ title });
 
   refresh(); // Recharge la page pour afficher la nouvelle liste
 }
@@ -30,9 +24,10 @@ export async function createSkill(form: FormData) {
 export async function editSkill(id: number, form: FormData) {
   if (!(await getCurrentUser())) redirect("/login");
 
-  const skill = skills.find((skill) => skill.id === id);
   const title = String(form.get("title") ?? "").trim();
-  if (skill && title) Object.assign(skill, { title });
+  if (title) {
+    await db.update(skillsTable).set({ title }).where(eq(skillsTable.id, id));
+  }
 
   refresh(); // Recharge la page pour afficher la nouvelle liste
 }
@@ -40,8 +35,7 @@ export async function editSkill(id: number, form: FormData) {
 export async function deleteSkill(id: number) {
   if (!(await getCurrentUser())) redirect("/login");
 
-  const index = skills.findIndex((skill) => skill.id === id);
-  if (index !== -1) skills.splice(index, 1);
+  await db.delete(skillsTable).where(eq(skillsTable.id, id));
 
   refresh(); // Recharge la page pour afficher la nouvelle liste
 }
