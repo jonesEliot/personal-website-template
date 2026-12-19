@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import Button from "@/components/Button";
 import Section from "@/components/Section";
 import { getCurrentUser } from "@/lib/auth";
 import background from "@/public/pcb.svg";
@@ -24,6 +25,16 @@ const parcours = [
   { date: "Year - Year", title: "Step 1", description: "Add your text here" },
   { date: "Year - Year", title: "Step 2", description: "Add your text here" },
 ];
+
+// Les boutons de chaque élément d'une liste (les actions restent à configurer)
+function ItemButtons({ name }: { name: string }) {
+  return (
+    <div className="mt-4 flex flex-wrap gap-2 text-sm">
+      <Button aria-label={`Modifier ${name}`}>Modifier</Button>
+      <Button aria-label={`Supprimer ${name}`}>Supprimer</Button>
+    </div>
+  );
+}
 
 async function AdminContent() {
   const user = await getCurrentUser();
@@ -53,13 +64,18 @@ async function AdminContent() {
         />
 
         {/* Moitié droite : le texte (au-dessus de la photo sur téléphone) */}
-        <h1 className="order-first self-center px-8 pt-20 text-[clamp(3rem,6vw,6rem)] font-bold leading-tight text-white md:order-none md:pt-0">
-          add
-          <br />
-          your text
-          <br />
-          here
-        </h1>
+        <div className="order-first self-center px-8 pt-20 text-white md:order-none md:pt-0">
+          <h1 className="text-[clamp(3rem,6vw,6rem)] font-bold leading-tight">
+            add
+            <br />
+            your text
+            <br />
+            here
+          </h1>
+          <Button className="mt-6" aria-label="Modifier le titre">
+            Modifier
+          </Button>
+        </div>
 
         {/* Flou progressif qui fond l'accueil dans la suite de la page */}
         <div
@@ -70,6 +86,9 @@ async function AdminContent() {
 
       <Section id="profil" title="Profil">
         <p>Add your text here</p>
+        <Button className="mt-6" aria-label="Modifier le profil">
+          Modifier
+        </Button>
       </Section>
 
       <Section id="skills" title="Skills">
@@ -77,9 +96,13 @@ async function AdminContent() {
           {skills.map((skill) => (
             <li key={skill} className="rounded-xl bg-white/10 px-4 py-2">
               {skill}
+              <ItemButtons name={skill} />
             </li>
           ))}
         </ul>
+        <Button className="mt-6" aria-label="Ajouter un skill">
+          Ajouter
+        </Button>
       </Section>
 
       <Section id="projects" title="Projects">
@@ -88,9 +111,13 @@ async function AdminContent() {
             <li key={project.title} className="rounded-xl bg-white/10 p-6">
               <h3 className="text-xl font-bold">{project.title}</h3>
               <p className="mt-2">{project.description}</p>
+              <ItemButtons name={project.title} />
             </li>
           ))}
         </ul>
+        <Button className="mt-6" aria-label="Ajouter un project">
+          Ajouter
+        </Button>
       </Section>
 
       <Section id="parcours" title="Parcours">
@@ -100,9 +127,13 @@ async function AdminContent() {
               <p className="text-sm text-white/70">{step.date}</p>
               <h3 className="text-xl font-bold">{step.title}</h3>
               <p className="mt-2">{step.description}</p>
+              <ItemButtons name={step.title} />
             </li>
           ))}
         </ol>
+        <Button className="mt-6" aria-label="Ajouter une étape">
+          Ajouter
+        </Button>
       </Section>
     </>
   );
