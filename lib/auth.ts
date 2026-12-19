@@ -2,7 +2,7 @@
 
 import { compare, hash } from "bcryptjs";
 import { io } from "next/cache";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 // Renvoie un message d'erreur, ou redirige si la connexion réussit
@@ -35,7 +35,7 @@ export async function login(
     maxAge: 60 * 60 * 24 * 7, // 7 jours
   });
 
-  redirect((await headers()).get("referer") ?? "/");
+  redirect("/admin");
 }
 
 export async function logout() {

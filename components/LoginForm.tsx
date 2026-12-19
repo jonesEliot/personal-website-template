@@ -1,13 +1,21 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useLayoutEffect, useRef } from "react";
 import { login } from "@/lib/auth";
 
 export default function LoginForm() {
   const [error, formAction, pending] = useActionState(login, null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Next.js garde la page en mémoire après la redirection : vider le mot de passe
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    return () => form?.reset();
+  }, []);
 
   return (
     <form
+      ref={formRef}
       action={formAction}
       className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-white/10 p-8"
     >
