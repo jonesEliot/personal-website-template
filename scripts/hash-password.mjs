@@ -10,7 +10,8 @@ const { LOGIN_PASSWORD, SECRET } = parseEnv(content);
 
 function setVariable(name, value) {
   // Next.js interprète les "$" d'un .env : il faut les échapper
-  const line = `${name}=${value.replaceAll("$", "\\$")}`;
+  // Docker Compose lit aussi ce fichier : les guillemets simples l'empêchent de le faire
+  const line = `${name}='${value.replaceAll("$", "\\$")}'`;
   const existing = new RegExp(`^${name}=.*$`, "m");
   content = existing.test(content)
     ? content.replace(existing, () => line)
