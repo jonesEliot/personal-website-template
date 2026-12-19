@@ -1,20 +1,54 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import photo from "@/public/photo-no-bg.png";
 import background from "@/public/pcb.svg";
 import Section from "@/components/Section";
+import { getParcours } from "@/lib/parcours";
+import { getProjects } from "@/lib/projects";
+import { getSkills } from "@/lib/skills";
 
-const skills = ["Skill 1", "Skill 2", "Skill 3", "Skill 4"];
+async function Lists() {
+  const skills = await getSkills();
+  const projects = await getProjects();
+  const parcours = await getParcours();
 
-const projects = [
-  { title: "Project 1", description: "Add your text here" },
-  { title: "Project 2", description: "Add your text here" },
-  { title: "Project 3", description: "Add your text here" },
-];
+  return (
+    <>
+      <Section id="skills" title="Skills">
+        <ul className="flex flex-wrap gap-4">
+          {skills.map((skill) => (
+            <li key={skill.id} className="rounded-xl bg-white/10 px-4 py-2">
+              {skill.title}
+            </li>
+          ))}
+        </ul>
+      </Section>
 
-const parcours = [
-  { date: "Year - Year", title: "Step 1", description: "Add your text here" },
-  { date: "Year - Year", title: "Step 2", description: "Add your text here" },
-];
+      <Section id="projects" title="Projects">
+        <ul className="grid gap-6 md:grid-cols-3">
+          {projects.map((project) => (
+            <li key={project.id} className="rounded-xl bg-white/10 p-6">
+              <h3 className="text-xl font-bold">{project.title}</h3>
+              <p className="mt-2">{project.description}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="parcours" title="Parcours">
+        <ol className="flex flex-col gap-8">
+          {parcours.map((step) => (
+            <li key={step.id} className="border-l-2 border-white/30 pl-6">
+              <p className="text-sm text-white/70">{step.date}</p>
+              <h3 className="text-xl font-bold">{step.title}</h3>
+              <p className="mt-2">{step.description}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+    </>
+  );
+}
 
 export default function Home() {
   return (
@@ -60,38 +94,9 @@ export default function Home() {
         <p>Add your text here</p>
       </Section>
 
-      <Section id="skills" title="Skills">
-        <ul className="flex flex-wrap gap-4">
-          {skills.map((skill) => (
-            <li key={skill} className="rounded-xl bg-white/10 px-4 py-2">
-              {skill}
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="projects" title="Projects">
-        <ul className="grid gap-6 md:grid-cols-3">
-          {projects.map((project) => (
-            <li key={project.title} className="rounded-xl bg-white/10 p-6">
-              <h3 className="text-xl font-bold">{project.title}</h3>
-              <p className="mt-2">{project.description}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="parcours" title="Parcours">
-        <ol className="flex flex-col gap-8">
-          {parcours.map((step) => (
-            <li key={step.title} className="border-l-2 border-white/30 pl-6">
-              <p className="text-sm text-white/70">{step.date}</p>
-              <h3 className="text-xl font-bold">{step.title}</h3>
-              <p className="mt-2">{step.description}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      <Suspense>
+        <Lists />
+      </Suspense>
     </main>
   );
 }
