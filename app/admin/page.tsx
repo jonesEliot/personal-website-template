@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Suspense, type ComponentProps } from "react";
+import { Suspense, type ComponentProps, type ReactNode } from "react";
 import Button from "@/components/Button";
+import EditForm from "@/components/EditForm";
 import Section from "@/components/Section";
 import { getCurrentUser } from "@/lib/auth";
-import { createStep, deleteStep, getParcours } from "@/lib/parcours";
-import { createProject, deleteProject, getProjects } from "@/lib/projects";
-import { createSkill, deleteSkill, getSkills } from "@/lib/skills";
+import { createStep, deleteStep, editStep, getParcours } from "@/lib/parcours";
+import { editProfil, editTitle, getProfil } from "@/lib/profil";
+import {
+  createProject,
+  deleteProject,
+  editProject,
+  getProjects,
+} from "@/lib/projects";
+import { createSkill, deleteSkill, editSkill, getSkills } from "@/lib/skills";
 import background from "@/public/pcb.svg";
 import photo from "@/public/photo-no-bg.png";
 
@@ -18,18 +25,24 @@ export const metadata: Metadata = {
 
 type ItemButtonsProps = {
   name: string;
+  editAction: (form: FormData) => Promise<void>;
   deleteAction: () => Promise<void>;
+  children: ReactNode;
 };
 
-// Les boutons de chaque élément d'une liste ("Modifier" reste à configurer)
-function ItemButtons({ name, deleteAction }: ItemButtonsProps) {
+// Les boutons de chaque élément d'une liste (children : les champs à modifier)
+function ItemButtons(props: ItemButtonsProps) {
   return (
-    <form action={deleteAction} className="mt-4 flex flex-wrap gap-2 text-sm">
-      <Button aria-label={`Modifier ${name}`}>Modifier</Button>
-      <Button type="submit" aria-label={`Supprimer ${name}`}>
-        Supprimer
-      </Button>
-    </form>
+    <div className="mt-4 flex flex-wrap gap-2 text-sm">
+      <EditForm name={props.name} action={props.editAction}>
+        {props.children}
+      </EditForm>
+      <form action={props.deleteAction}>
+        <Button type="submit" aria-label={`Supprimer ${props.name}`}>
+          Supprimer
+        </Button>
+      </form>
+    </div>
   );
 }
 
@@ -45,10 +58,24 @@ function Field({ label, ...props }: ComponentProps<"input"> & { label: string })
   );
 }
 
+function TextArea({ label, ...props }: ComponentProps<"textarea"> & { label: string }) {
+  return (
+    <label className="flex flex-col gap-2">
+      {label}
+      <textarea
+        rows={4}
+        className="rounded-lg border border-white/30 bg-white/10 px-3 py-2"
+        {...props}
+      />
+    </label>
+  );
+}
+
 async function AdminContent() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
+  const profil = await getProfil();
   const skills = await getSkills();
   const projects = await getProjects();
   const parcours = await getParcours();
@@ -78,16 +105,12 @@ async function AdminContent() {
 
         {/* Moitié droite : le texte (au-dessus de la photo sur téléphone) */}
         <div className="order-first self-center px-8 pt-20 text-white md:order-none md:pt-0">
-          <h1 className="text-[clamp(3rem,6vw,6rem)] font-bold leading-tight">
-            add
-            <br />
-            your text
-            <br />
-            here
+          <h1 className="mb-6 text-[clamp(3rem,6vw,6rem)] font-bold leading-tight whitespace-pre-line">
+            {profil.title}
           </h1>
-          <Button className="mt-6" aria-label="Modifier le titre">
-            Modifier
-          </Button>
+          <EditForm name="le titre" action={editTitle}>
+            <TextArea label="Titre" name="title" defaultValue={profil.title} required />
+          </EditForm>
         </div>
 
         {/* Flou progressif qui fond l'accueil dans la suite de la page */}
@@ -98,10 +121,10 @@ async function AdminContent() {
       </section>
 
       <Section id="profil" title="Profil">
-        <p>Add your text here</p>
-        <Button className="mt-6" aria-label="Modifier le profil">
-          Modifier
-        </Button>
+        <p className="mb-6 whitespace-pre-line">{profil.text}</p>
+        <EditForm name="le profil" action={editProfil}>
+          <TextArea label="Profil" name="text" defaultValue={profil.text} required />
+        </EditForm>
       </Section>
 
       <Section id="skills" title="Skills">
@@ -111,8 +134,11 @@ async function AdminContent() {
               {skill.title}
               <ItemButtons
                 name={skill.title}
+                editAction={editSkill.bind(null, skill.id)}
                 deleteAction={deleteSkill.bind(null, skill.id)}
-              />
+              >
+                <Field label="Titre" name="title" defaultValue={skill.title} required />
+              </ItemButtons>
             </li>
           ))}
         </ul>
@@ -132,8 +158,12 @@ async function AdminContent() {
               <p className="mt-2">{project.description}</p>
               <ItemButtons
                 name={project.title}
+                editAction={editProject.bind(null, project.id)}
                 deleteAction={deleteProject.bind(null, project.id)}
-              />
+              >
+                <Field label="Titre" name="title" defaultValue={project.title} required />
+                <Field label="Description" name="description" defaultValue={project.description} />
+              </ItemButtons>
             </li>
           ))}
         </ul>
@@ -155,8 +185,13 @@ async function AdminContent() {
               <p className="mt-2">{step.description}</p>
               <ItemButtons
                 name={step.title}
+                editAction={editStep.bind(null, step.id)}
                 deleteAction={deleteStep.bind(null, step.id)}
-              />
+              >
+                <Field label="Date" name="date" defaultValue={step.date} />
+                <Field label="Titre" name="title" defaultValue={step.title} required />
+                <Field label="Description" name="description" defaultValue={step.description} />
+              </ItemButtons>
             </li>
           ))}
         </ol>
