@@ -4,16 +4,27 @@ import photo from "@/public/photo-no-bg.png";
 import background from "@/public/pcb.svg";
 import Section from "@/components/Section";
 import { getParcours } from "@/lib/parcours";
+import { getProfil } from "@/lib/profil";
 import { getProjects } from "@/lib/projects";
 import { getSkills } from "@/lib/skills";
 
-async function Lists() {
+async function Title() {
+  const profil = await getProfil();
+  return profil.title;
+}
+
+async function Sections() {
+  const profil = await getProfil();
   const skills = await getSkills();
   const projects = await getProjects();
   const parcours = await getParcours();
 
   return (
     <>
+      <Section id="profil" title="Profil">
+        <p className="whitespace-pre-line">{profil.text}</p>
+      </Section>
+
       <Section id="skills" title="Skills">
         <ul className="flex flex-wrap gap-4">
           {skills.map((skill) => (
@@ -75,12 +86,10 @@ export default function Home() {
         />
 
         {/* Moitié droite : le texte (au-dessus de la photo sur téléphone) */}
-        <h1 className="order-first self-center px-8 pt-20 text-[clamp(3rem,6vw,6rem)] font-bold leading-tight text-white md:order-none md:pt-0">
-          add
-          <br />
-          your text
-          <br />
-          here
+        <h1 className="order-first self-center px-8 pt-20 text-[clamp(3rem,6vw,6rem)] font-bold leading-tight whitespace-pre-line text-white md:order-none md:pt-0">
+          <Suspense>
+            <Title />
+          </Suspense>
         </h1>
 
         {/* Flou progressif qui fond l'accueil dans la suite de la page */}
@@ -90,12 +99,8 @@ export default function Home() {
         />
       </section>
 
-      <Section id="profil" title="Profil">
-        <p>Add your text here</p>
-      </Section>
-
       <Suspense>
-        <Lists />
+        <Sections />
       </Suspense>
     </main>
   );
