@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ComponentProps } from "react";
 import Button from "@/components/Button";
 import Section from "@/components/Section";
 import { getCurrentUser } from "@/lib/auth";
+import { createStep, deleteStep, getParcours } from "@/lib/parcours";
+import { createProject, deleteProject, getProjects } from "@/lib/projects";
+import { createSkill, deleteSkill, getSkills } from "@/lib/skills";
 import background from "@/public/pcb.svg";
 import photo from "@/public/photo-no-bg.png";
 
@@ -13,32 +16,42 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const skills = ["Skill 1", "Skill 2", "Skill 3", "Skill 4"];
+type ItemButtonsProps = {
+  name: string;
+  deleteAction: () => Promise<void>;
+};
 
-const projects = [
-  { title: "Project 1", description: "Add your text here" },
-  { title: "Project 2", description: "Add your text here" },
-  { title: "Project 3", description: "Add your text here" },
-];
-
-const parcours = [
-  { date: "Year - Year", title: "Step 1", description: "Add your text here" },
-  { date: "Year - Year", title: "Step 2", description: "Add your text here" },
-];
-
-// Les boutons de chaque élément d'une liste (les actions restent à configurer)
-function ItemButtons({ name }: { name: string }) {
+// Les boutons de chaque élément d'une liste ("Modifier" reste à configurer)
+function ItemButtons({ name, deleteAction }: ItemButtonsProps) {
   return (
-    <div className="mt-4 flex flex-wrap gap-2 text-sm">
+    <form action={deleteAction} className="mt-4 flex flex-wrap gap-2 text-sm">
       <Button aria-label={`Modifier ${name}`}>Modifier</Button>
-      <Button aria-label={`Supprimer ${name}`}>Supprimer</Button>
-    </div>
+      <Button type="submit" aria-label={`Supprimer ${name}`}>
+        Supprimer
+      </Button>
+    </form>
+  );
+}
+
+function Field({ label, ...props }: ComponentProps<"input"> & { label: string }) {
+  return (
+    <label className="flex flex-col gap-2">
+      {label}
+      <input
+        className="rounded-lg border border-white/30 bg-white/10 px-3 py-2"
+        {...props}
+      />
+    </label>
   );
 }
 
 async function AdminContent() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+
+  const skills = await getSkills();
+  const projects = await getProjects();
+  const parcours = await getParcours();
 
   return (
     <>
@@ -94,46 +107,67 @@ async function AdminContent() {
       <Section id="skills" title="Skills">
         <ul className="flex flex-wrap gap-4">
           {skills.map((skill) => (
-            <li key={skill} className="rounded-xl bg-white/10 px-4 py-2">
-              {skill}
-              <ItemButtons name={skill} />
+            <li key={skill.id} className="rounded-xl bg-white/10 px-4 py-2">
+              {skill.title}
+              <ItemButtons
+                name={skill.title}
+                deleteAction={deleteSkill.bind(null, skill.id)}
+              />
             </li>
           ))}
         </ul>
-        <Button className="mt-6" aria-label="Ajouter un skill">
-          Ajouter
-        </Button>
+        <form action={createSkill} className="mt-6 flex flex-wrap items-end gap-4">
+          <Field label="Titre" name="title" required />
+          <Button type="submit" aria-label="Ajouter un skill">
+            Ajouter
+          </Button>
+        </form>
       </Section>
 
       <Section id="projects" title="Projects">
         <ul className="grid gap-6 md:grid-cols-3">
           {projects.map((project) => (
-            <li key={project.title} className="rounded-xl bg-white/10 p-6">
+            <li key={project.id} className="rounded-xl bg-white/10 p-6">
               <h3 className="text-xl font-bold">{project.title}</h3>
               <p className="mt-2">{project.description}</p>
-              <ItemButtons name={project.title} />
+              <ItemButtons
+                name={project.title}
+                deleteAction={deleteProject.bind(null, project.id)}
+              />
             </li>
           ))}
         </ul>
-        <Button className="mt-6" aria-label="Ajouter un project">
-          Ajouter
-        </Button>
+        <form action={createProject} className="mt-6 flex flex-wrap items-end gap-4">
+          <Field label="Titre" name="title" required />
+          <Field label="Description" name="description" />
+          <Button type="submit" aria-label="Ajouter un project">
+            Ajouter
+          </Button>
+        </form>
       </Section>
 
       <Section id="parcours" title="Parcours">
         <ol className="flex flex-col gap-8">
           {parcours.map((step) => (
-            <li key={step.title} className="border-l-2 border-white/30 pl-6">
+            <li key={step.id} className="border-l-2 border-white/30 pl-6">
               <p className="text-sm text-white/70">{step.date}</p>
               <h3 className="text-xl font-bold">{step.title}</h3>
               <p className="mt-2">{step.description}</p>
-              <ItemButtons name={step.title} />
+              <ItemButtons
+                name={step.title}
+                deleteAction={deleteStep.bind(null, step.id)}
+              />
             </li>
           ))}
         </ol>
-        <Button className="mt-6" aria-label="Ajouter une étape">
-          Ajouter
-        </Button>
+        <form action={createStep} className="mt-6 flex flex-wrap items-end gap-4">
+          <Field label="Date" name="date" />
+          <Field label="Titre" name="title" required />
+          <Field label="Description" name="description" />
+          <Button type="submit" aria-label="Ajouter une étape">
+            Ajouter
+          </Button>
+        </form>
       </Section>
     </>
   );
