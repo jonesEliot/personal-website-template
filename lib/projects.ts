@@ -27,6 +27,17 @@ export async function createProject(form: FormData) {
   refresh(); // Recharge la page pour afficher la nouvelle liste
 }
 
+export async function editProject(id: number, form: FormData) {
+  if (!(await getCurrentUser())) redirect("/login");
+
+  const project = projects.find((project) => project.id === id);
+  const title = String(form.get("title") ?? "").trim();
+  const description = String(form.get("description") ?? "").trim();
+  if (project && title) Object.assign(project, { title, description });
+
+  refresh(); // Recharge la page pour afficher la nouvelle liste
+}
+
 export async function deleteProject(id: number) {
   if (!(await getCurrentUser())) redirect("/login");
 

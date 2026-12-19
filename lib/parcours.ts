@@ -27,6 +27,18 @@ export async function createStep(form: FormData) {
   refresh(); // Recharge la page pour afficher la nouvelle liste
 }
 
+export async function editStep(id: number, form: FormData) {
+  if (!(await getCurrentUser())) redirect("/login");
+
+  const step = parcours.find((step) => step.id === id);
+  const date = String(form.get("date") ?? "").trim();
+  const title = String(form.get("title") ?? "").trim();
+  const description = String(form.get("description") ?? "").trim();
+  if (step && title) Object.assign(step, { date, title, description });
+
+  refresh(); // Recharge la page pour afficher la nouvelle liste
+}
+
 export async function deleteStep(id: number) {
   if (!(await getCurrentUser())) redirect("/login");
 

@@ -27,6 +27,16 @@ export async function createSkill(form: FormData) {
   refresh(); // Recharge la page pour afficher la nouvelle liste
 }
 
+export async function editSkill(id: number, form: FormData) {
+  if (!(await getCurrentUser())) redirect("/login");
+
+  const skill = skills.find((skill) => skill.id === id);
+  const title = String(form.get("title") ?? "").trim();
+  if (skill && title) Object.assign(skill, { title });
+
+  refresh(); // Recharge la page pour afficher la nouvelle liste
+}
+
 export async function deleteSkill(id: number) {
   if (!(await getCurrentUser())) redirect("/login");
 
