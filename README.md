@@ -2,21 +2,37 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+You need [Node.js](https://nodejs.org) and [Docker](https://www.docker.com/products/docker-desktop/).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install the packages and create your `.env` file:
+
+   ```bash
+   npm install
+   cp .env.example .env
+   ```
+
+2. In `.env`, choose `LOGIN_USER` and `LOGIN_PASSWORD`, and change the database password (in `POSTGRES_PASSWORD` and in `DATABASE_URL`). Then hash your login password:
+
+   ```bash
+   node scripts/hash-password.mjs
+   ```
+
+3. Start the database and create the tables:
+
+   ```bash
+   docker compose up -d
+   npx drizzle-kit push
+   ```
+
+4. Run the development server:
+
+   ```bash
+   npm run dev
+   ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Log in on `/login` to edit the content from `/admin`. To look inside the database, open Adminer on [http://localhost:8081](http://localhost:8081) (system: PostgreSQL, server: `db`).
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
