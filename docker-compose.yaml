@@ -39,6 +39,8 @@ services:
     build:
       context: .
       target: builder
+    # Reconstruit l'image à chaque fois : sinon elle garde l'ancien db/schema.ts
+    pull_policy: build
     profiles: [migrate]
     command: npx drizzle-kit push
     environment:
