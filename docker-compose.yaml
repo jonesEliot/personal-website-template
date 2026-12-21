@@ -18,7 +18,7 @@ services:
     image: adminer
     restart: unless-stopped
     ports:
-      - 127.0.0.1:8081:8080
+      - 127.0.0.1:3110:8080
 
   # Le site, seulement sur le serveur : docker compose --profile server up -d --build
   web:
