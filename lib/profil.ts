@@ -9,7 +9,8 @@ import { getCurrentUser } from "@/lib/auth";
 // Affiché tant que rien n'a été enregistré dans la base
 const defaultProfil = {
   id: 1,
-  title: "add\nyour text\nhere",
+  title: "",
+  subtitle: "",
   text: "Add your text here",
 };
 
@@ -23,12 +24,13 @@ export async function editTitle(form: FormData) {
   if (!(await getCurrentUser())) redirect("/login");
 
   const title = String(form.get("title") ?? "").trim();
+  const subtitle = String(form.get("subtitle") ?? "").trim(); // Peut rester vide
   if (title) {
     // Crée la ligne la première fois, puis la modifie
     await db
       .insert(profilTable)
-      .values({ ...defaultProfil, title })
-      .onConflictDoUpdate({ target: profilTable.id, set: { title } });
+      .values({ ...defaultProfil, title, subtitle })
+      .onConflictDoUpdate({ target: profilTable.id, set: { title, subtitle } });
   }
 
   refresh(); // Recharge la page pour afficher le nouveau texte

@@ -5,6 +5,7 @@ import { integer, pgTable, text } from "drizzle-orm/pg-core";
 export const profilTable = pgTable("profil", {
   id: integer().primaryKey(), // Une seule ligne, avec l'id 1
   title: text().notNull(),
+  subtitle: text().notNull().default(""),
   text: text().notNull(),
 });
 
