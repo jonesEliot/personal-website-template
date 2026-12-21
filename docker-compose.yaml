@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:18
+    restart: unless-stopped
     ports:
       - 127.0.0.1:5434:5432
     volumes:
@@ -9,9 +10,41 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    healthcheck:
+      test: pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+      interval: 2s
+      retries: 30
   adminer:
     image: adminer
+    restart: unless-stopped
     ports:
       - 127.0.0.1:8081:8080
+
+  # Le site, seulement sur le serveur : docker compose --profile server up -d --build
+  web:
+    build: .
+    profiles: [server]
+    restart: unless-stopped
+    ports:
+      - 3000:3000
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Crée ou met à jour les tables : docker compose run --rm migrate
+  migrate:
+    build:
+      context: .
+      target: builder
+    profiles: [migrate]
+    command: npx drizzle-kit push
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   postgres_data:
