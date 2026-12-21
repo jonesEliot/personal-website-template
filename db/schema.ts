@@ -8,9 +8,18 @@ export const profilTable = pgTable("profil", {
   text: text().notNull(),
 });
 
+// Les groupes de skills (ex. "Generative AI"), avec leurs skills en dessous
+export const skillGroupsTable = pgTable("skill_groups", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  title: text().notNull(),
+});
+
 export const skillsTable = pgTable("skills", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   title: text().notNull(),
+  groupId: integer()
+    .notNull()
+    .references(() => skillGroupsTable.id),
 });
 
 export const projectsTable = pgTable("projects", {

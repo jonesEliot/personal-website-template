@@ -6,7 +6,7 @@ import Section from "@/components/Section";
 import { getParcours } from "@/lib/parcours";
 import { getProfil } from "@/lib/profil";
 import { getProjects } from "@/lib/projects";
-import { getSkills } from "@/lib/skills";
+import { getSkillGroups } from "@/lib/skills";
 
 async function Title() {
   const profil = await getProfil();
@@ -15,7 +15,7 @@ async function Title() {
 
 async function Sections() {
   const profil = await getProfil();
-  const skills = await getSkills();
+  const skillGroups = await getSkillGroups();
   const projects = await getProjects();
   const parcours = await getParcours();
 
@@ -26,13 +26,28 @@ async function Sections() {
       </Section>
 
       <Section id="skills" title="Skills">
-        <ul className="flex flex-wrap gap-4">
-          {skills.map((skill) => (
-            <li key={skill.id} className="rounded-xl bg-white/10 px-4 py-2">
-              {skill.title}
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col gap-10">
+          {/* Les groupes vides ne s'affichent pas */}
+          {skillGroups
+            .filter((group) => group.skills.length > 0)
+            .map((group) => (
+              <div key={group.id}>
+                <h3 className="mb-4 font-mono text-sm font-bold tracking-[0.2em] text-indigo-300 uppercase">
+                  {group.title}
+                </h3>
+                <ul className="flex flex-wrap gap-3">
+                  {group.skills.map((skill) => (
+                    <li
+                      key={skill.id}
+                      className="rounded-lg border border-white/10 bg-white/10 px-4 py-2 font-mono text-sm"
+                    >
+                      {skill.title}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+        </div>
       </Section>
 
       <Section id="projects" title="Projects">

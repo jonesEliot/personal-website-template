@@ -14,7 +14,15 @@ import {
   editProject,
   getProjects,
 } from "@/lib/projects";
-import { createSkill, deleteSkill, editSkill, getSkills } from "@/lib/skills";
+import {
+  createSkill,
+  createSkillGroup,
+  deleteSkill,
+  deleteSkillGroup,
+  editSkill,
+  editSkillGroup,
+  getSkillGroups,
+} from "@/lib/skills";
 import background from "@/public/pcb.svg";
 import photo from "@/public/photo-no-bg.png";
 
@@ -71,12 +79,24 @@ function TextArea({ label, ...props }: ComponentProps<"textarea"> & { label: str
   );
 }
 
+function Select({ label, ...props }: ComponentProps<"select"> & { label: string }) {
+  return (
+    <label className="flex flex-col gap-2">
+      {label}
+      <select
+        className="rounded-lg border border-white/30 bg-white/10 px-3 py-2 [&>option]:text-indigo-950"
+        {...props}
+      />
+    </label>
+  );
+}
+
 async function AdminContent() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   const profil = await getProfil();
-  const skills = await getSkills();
+  const skillGroups = await getSkillGroups();
   const projects = await getProjects();
   const parcours = await getParcours();
 
@@ -128,23 +148,72 @@ async function AdminContent() {
       </Section>
 
       <Section id="skills" title="Skills">
-        <ul className="flex flex-wrap gap-4">
-          {skills.map((skill) => (
-            <li key={skill.id} className="rounded-xl bg-white/10 px-4 py-2">
-              {skill.title}
-              <ItemButtons
-                name={skill.title}
-                editAction={editSkill.bind(null, skill.id)}
-                deleteAction={deleteSkill.bind(null, skill.id)}
+        <div className="flex flex-col gap-12">
+          {skillGroups.map((group) => (
+            <div key={group.id}>
+              <div className="mb-4 flex flex-wrap items-center gap-4">
+                <h3 className="font-mono text-sm font-bold tracking-[0.2em] text-indigo-300 uppercase">
+                  {group.title}
+                </h3>
+                <div className="flex gap-2 text-sm">
+                  <EditForm
+                    name={`le groupe ${group.title}`}
+                    action={editSkillGroup.bind(null, group.id)}
+                  >
+                    <Field label="Groupe" name="title" defaultValue={group.title} required />
+                  </EditForm>
+                  {/* Un groupe ne peut être supprimé que s'il est vide */}
+                  {group.skills.length === 0 && (
+                    <form action={deleteSkillGroup.bind(null, group.id)}>
+                      <Button type="submit" aria-label={`Supprimer le groupe ${group.title}`}>
+                        Supprimer
+                      </Button>
+                    </form>
+                  )}
+                </div>
+              </div>
+
+              <ul className="flex flex-wrap gap-4">
+                {group.skills.map((skill) => (
+                  <li
+                    key={skill.id}
+                    className="rounded-lg border border-white/10 bg-white/10 px-4 py-2"
+                  >
+                    <span className="font-mono text-sm">{skill.title}</span>
+                    <ItemButtons
+                      name={skill.title}
+                      editAction={editSkill.bind(null, skill.id)}
+                      deleteAction={deleteSkill.bind(null, skill.id)}
+                    >
+                      <Field label="Titre" name="title" defaultValue={skill.title} required />
+                      <Select label="Groupe" name="groupId" defaultValue={skill.groupId}>
+                        {skillGroups.map((option) => (
+                          <option key={option.id} value={option.id}>
+                            {option.title}
+                          </option>
+                        ))}
+                      </Select>
+                    </ItemButtons>
+                  </li>
+                ))}
+              </ul>
+
+              <form
+                action={createSkill.bind(null, group.id)}
+                className="mt-4 flex flex-wrap items-end gap-4"
               >
-                <Field label="Titre" name="title" defaultValue={skill.title} required />
-              </ItemButtons>
-            </li>
+                <Field label="Nouveau skill" name="title" required />
+                <Button type="submit" aria-label={`Ajouter un skill dans ${group.title}`}>
+                  Ajouter
+                </Button>
+              </form>
+            </div>
           ))}
-        </ul>
-        <form action={createSkill} className="mt-6 flex flex-wrap items-end gap-4">
-          <Field label="Titre" name="title" required />
-          <Button type="submit" aria-label="Ajouter un skill">
+        </div>
+
+        <form action={createSkillGroup} className="mt-12 flex flex-wrap items-end gap-4">
+          <Field label="Nouveau groupe" name="title" required />
+          <Button type="submit" aria-label="Ajouter un groupe">
             Ajouter
           </Button>
         </form>
