@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ComponentProps, type ReactNode } from "react";
 import Button from "@/components/Button";
 import EditForm from "@/components/EditForm";
+import HeroTitle from "@/components/HeroTitle";
 import Section from "@/components/Section";
 import { getCurrentUser, logout } from "@/lib/auth";
 import { createStep, deleteStep, editStep, getParcours } from "@/lib/parcours";
@@ -130,12 +131,26 @@ async function AdminContent() {
 
         {/* Moitié droite : le texte (au-dessus de la photo sur téléphone) */}
         <div className="order-first self-center px-8 pt-20 text-white md:order-none md:pt-0">
-          <h1 className="mb-6 text-[clamp(3rem,6vw,6rem)] font-bold leading-tight whitespace-pre-line">
-            {profil.title}
-          </h1>
-          <EditForm name="le titre" action={editTitle}>
-            <TextArea label="Titre" name="title" defaultValue={profil.title} required />
-          </EditForm>
+          <HeroTitle title={profil.title} subtitle={profil.subtitle} />
+          <div className="mt-6">
+            <EditForm name="le titre" action={editTitle}>
+              <TextArea
+                label="Titre (en grand)"
+                name="title"
+                rows={2}
+                placeholder="Prénom Nom"
+                defaultValue={profil.title}
+                required
+              />
+              <TextArea
+                label="Sous-titre (en petit, facultatif)"
+                name="subtitle"
+                rows={2}
+                placeholder="Ex. : Étudiant ingénieur à l'ECAM"
+                defaultValue={profil.subtitle}
+              />
+            </EditForm>
+          </div>
         </div>
 
         {/* Flou progressif qui fond l'accueil dans la suite de la page */}

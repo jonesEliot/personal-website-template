@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import photo from "@/public/photo-no-bg.png";
 import background from "@/public/pcb.svg";
+import HeroTitle from "@/components/HeroTitle";
 import Section from "@/components/Section";
 import { getParcours } from "@/lib/parcours";
 import { getProfil } from "@/lib/profil";
@@ -10,7 +11,7 @@ import { getSkillGroups } from "@/lib/skills";
 
 async function Title() {
   const profil = await getProfil();
-  return profil.title;
+  return <HeroTitle title={profil.title} subtitle={profil.subtitle} />;
 }
 
 async function Sections() {
@@ -101,11 +102,11 @@ export default function Home() {
         />
 
         {/* Moitié droite : le texte (au-dessus de la photo sur téléphone) */}
-        <h1 className="order-first self-center px-8 pt-20 text-[clamp(3rem,6vw,6rem)] font-bold leading-tight whitespace-pre-line text-white md:order-none md:pt-0">
+        <div className="order-first self-center px-8 pt-20 text-white md:order-none md:pt-0">
           <Suspense>
             <Title />
           </Suspense>
-        </h1>
+        </div>
 
         {/* Flou progressif qui fond l'accueil dans la suite de la page */}
         <div
