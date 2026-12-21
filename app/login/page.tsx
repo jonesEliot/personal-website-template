@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import LoginForm from "@/components/LoginForm";
-import { getCurrentUser, logout } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Login",
@@ -9,26 +10,10 @@ export const metadata: Metadata = {
 };
 
 async function LoginContent() {
-  const user = await getCurrentUser();
-  if (!user) {
-    return <LoginForm />;
-  }
+  // Déjà connecté : pas besoin du formulaire, direction l'admin
+  if (await getCurrentUser()) redirect("/admin");
 
-  return (
-    <form
-      action={logout}
-      className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-white/10 p-8"
-    >
-      <h1 className="text-3xl font-bold">Login</h1>
-      <p>You are logged in as {user}.</p>
-      <button
-        type="submit"
-        className="rounded-lg bg-white px-3 py-2 font-bold text-indigo-950 duration-200 hover:bg-gray-300"
-      >
-        Log out
-      </button>
-    </form>
-  );
+  return <LoginForm />;
 }
 
 export default function Login() {

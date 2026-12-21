@@ -5,7 +5,7 @@ import { Suspense, type ComponentProps, type ReactNode } from "react";
 import Button from "@/components/Button";
 import EditForm from "@/components/EditForm";
 import Section from "@/components/Section";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, logout } from "@/lib/auth";
 import { createStep, deleteStep, editStep, getParcours } from "@/lib/parcours";
 import { editProfil, editTitle, getProfil } from "@/lib/profil";
 import {
@@ -102,6 +102,11 @@ async function AdminContent() {
 
   return (
     <>
+      {/* Se déconnecter : toujours visible, en face du menu */}
+      <form action={logout} className="fixed top-4 left-4 z-50">
+        <Button type="submit">Log out</Button>
+      </form>
+
       {/* Parent : contient l'image de fond, la photo et le texte */}
       <section className="relative isolate grid min-h-svh grid-cols-1 overflow-hidden md:grid-cols-2">
         {/* Image de fond */}

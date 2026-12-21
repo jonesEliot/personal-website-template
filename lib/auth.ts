@@ -41,6 +41,7 @@ export async function login(
 export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete("session");
+  redirect("/login");
 }
 
 // Renvoie le login de l'utilisateur connecté, ou null
