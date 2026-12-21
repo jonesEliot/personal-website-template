@@ -36,6 +36,25 @@ Log in on `/login` to edit the content from `/admin`. To look inside the databas
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Deploy on a server
+
+You need Docker on the server.
+
+1. Clone your repository on the server. Then copy your `.env` file into its folder, because it is not on GitHub (for example with `scp`). Use a strong `POSTGRES_PASSWORD` there.
+
+2. Create the tables, then build and start the site:
+
+   ```bash
+   docker compose run --rm migrate
+   docker compose --profile server up -d --build
+   ```
+
+The site runs on port 3000, and restarts on its own when the server reboots. To update it, run `git pull`, then the same two commands.
+
+Logging in needs HTTPS: the browser only keeps the session cookie on a secure connection (or on `localhost`). Put a reverse proxy such as [Caddy](https://caddyserver.com) in front of port 3000.
+
+Adminer only listens on the server itself. To open it from your computer, run `ssh -L 8081:localhost:8081 user@your-server`, then open [http://localhost:8081](http://localhost:8081).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
